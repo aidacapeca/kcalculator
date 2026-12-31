@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 import uuid 
 
@@ -34,13 +34,14 @@ class FoodResponse(Food):
 class UserCreate(BaseModel):
     name: str
     username: str 
-    password: str 
+    password: str = Field(min_length=8, max_length=128)
     sex: Optional[str] = None 
     
 class UserResponse(BaseModel):
+    id: uuid.UUID
     name: str
     username: str 
-    sex: str
+    sex: Optional[str] = None
     
     class Config: 
         from_attributes = True

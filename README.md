@@ -3,10 +3,10 @@
 Kcalculator is a nutrition app with a FastAPI backend, PostgreSQL database, and an Expo/React Native mobile app. The deployed mobile app uses the public API at `https://kcalculator.onrender.com`.
 
 ## Tech Stack
-- **Python 3.11** (Runs inside Docker container)
+- **Python 3.12** (Runs inside Docker container)
 - **FastAPI:**  Web framework
 - **PostgreSQL:**  Database
-- **SQLAlchemy:** ORM
+- **SQLAlchemy:** ORM, with **Alembic** migrations
 - **Pydantic:** Data validation
 - **Docker & Docker Compose:** Containerization
 - **Expo SDK 57 / React Native:** Mobile application
@@ -41,7 +41,34 @@ From the repository root:
 docker compose up --build
 ```
 
-This starts the FastAPI service on port `8000` and PostgreSQL on port `5433`. The database volume is persisted in Docker. The API creates its tables on startup, but the database does not include seed data automatically.
+This starts the FastAPI service on port `8000` and PostgreSQL on port `5433`. The database volume is persisted in Docker. The migrations create the tables on startup. Load the foods in `app/data/foods.json` with:
+```
+docker compose exec app python seed.py
+```
+
+## Admin key
+Listing users and adding or editing foods need the `X-Admin-Key` header, with the value of `ADMIN_API_KEY`
+(`local-dev-key` in Docker). If the variable isn't set, those routes are closed.
+
+## Tests
+They empty the database they use, so its name has to end in `_test`:
+```
+pip install -r requirements-dev.txt
+docker compose up -d db
+docker compose exec db createdb -U calories_user calories_test
+TEST_DATABASE_URL=postgresql://calories_user:strongpassword@localhost:5433/calories_test pytest tests
+```
+
+## Deploy (Vercel + Neon)
+1. In the Vercel project, set **Root Directory** to `app`.
+2. Set `DATABASE_URL` (Neon's pooled URL) and a long random `ADMIN_API_KEY`.
+3. Create the tables and load the foods from your computer, using Neon's direct URL. Repeat the
+   first command whenever there are new migrations, before deploying:
+```
+cd app
+DATABASE_URL=<direct url> alembic upgrade head
+DATABASE_URL=<direct url> python seed.py
+```
 
 ## Access the API 
 - Base URL: http://localhost:8000
