@@ -1,0 +1,11 @@
+[
+  {"name": "Aceite de Oliva", "calories_per_unit": 119, "proteins_per_unit": 0, "serving_unit": "spoon", "serving_size": 1, "category": "fat"},
+  {"name": "Arroz Blanco Vaporizado Crudo", "calories_per_unit": 360, "proteins_per_unit": 7.5, "serving_unit": "g", "serving_size": 100, "category": "grain"},
+  {"name": "Harina de Garbanzo", "calories_per_unit": 387, "proteins_per_unit": 22.4, "serving_unit": "g", "serving_size": 100, "category": "flour"},
+  {"name": "Harina de Maíz Blanco (P.A.N.)", "calories_per_unit": 357, "proteins_per_unit": 9.2, "serving_unit": "g", "serving_size": 100, "category": "flour"},
+  {"name": "Huevo Crudo Talla L", "calories_per_unit": 105, "proteins_per_unit": 10, "serving_unit": "piece", "serving_size": 1, "category": "protein"},
+  {"name": "Leche Desnatada", "calories_per_unit": 34, "proteins_per_unit": 3.4, "serving_unit": "ml", "serving_size": 100, "category": "dairy"},
+  {"name": "Queso Cottage", "calories_per_unit": 82, "proteins_per_unit": 11, "serving_unit": "g", "serving_size": 100, "category": "dairy"},
+  {"name": "Quinoa", "calories_per_unit": 368, "proteins_per_unit": 14.1, "serving_unit": "g", "serving_size": 100, "category": "grain"},
+  {"name": "Semillas de Chia", "calories_per_unit": 486, "proteins_per_unit": 16.5, "serving_unit": "g", "serving_size": 100, "category": "seed"}
+]
