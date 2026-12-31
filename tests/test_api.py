@@ -17,10 +17,10 @@ def test_models_match_migrations(alembic_config):
 
 
 def test_seed_loads_foods_once(client):
-    assert seed() == 9
+    assert seed() == 66
     assert seed() == 0
     foods = client.get("/all-foods").json()
-    assert len(foods) == 9
+    assert len(foods) == 66
     detail = client.get(f"/food/{foods[0]['id']}")
     assert detail.status_code == 200
     assert detail.json() == foods[0]
@@ -35,6 +35,18 @@ def test_admin_can_add_foods(client, admin):
     assert client.post("/food", json=FOOD, headers=admin).status_code == 200
     assert len(client.post("/bulk-upload-foods", json=[FOOD, FOOD], headers=admin).json()) == 2
     assert client.post("/bulk-upload-foods", json=[], headers=admin).status_code == 400
+
+
+def test_admin_can_update_foods(client, admin):
+    food_id = client.post("/food", json=FOOD, headers=admin).json()["id"]
+    updated = client.put(f"/food/{food_id}", json={"calories_per_unit": 370}, headers=admin).json()
+    assert (updated["calories_per_unit"], updated["name"]) == (370, "Quinoa")
+    bulk = client.put("/bulk-update-foods", json=[{"id": food_id, "name": "Quinoa cruda"}], headers=admin)
+    assert bulk.json()[0]["name"] == "Quinoa cruda"
+    assert client.put(f"/food/{food_id}", json={}, headers=admin).status_code == 400
+    assert client.put(f"/food/{uuid.uuid4()}", json={"name": "x"}, headers=admin).status_code == 404
+    missing = [{"id": str(uuid.uuid4()), "name": "x"}]
+    assert client.put("/bulk-update-foods", json=missing, headers=admin).status_code == 404
 
 
 def test_creates_several_users_without_exposing_passwords(client, admin):
@@ -61,6 +73,8 @@ def test_admin_routes_need_the_key(client, headers):
     assert client.get(f"/user/{uuid.uuid4()}", headers=headers).status_code == 401
     assert client.post("/food", json=FOOD, headers=headers).status_code == 401
     assert client.post("/bulk-upload-foods", json=[FOOD], headers=headers).status_code == 401
+    assert client.put(f"/food/{uuid.uuid4()}", json=FOOD, headers=headers).status_code == 401
+    assert client.put("/bulk-update-foods", json=[], headers=headers).status_code == 401
 
 
 def test_admin_routes_are_closed_without_a_configured_key(client, monkeypatch):
